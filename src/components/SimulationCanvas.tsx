@@ -11,15 +11,26 @@ export default function SimulationCanvas() {
 
   const [running, setRunning] = useState(true)
   const [temperature, setTemperature] = useState(0.5)
+  const [volume, setVolume] = useState(14)
+  const [epsilon, setEpsilon] = useState(1)
+  const [stats, setStats] = useState({ temperature: 0, pressure: 0, energy: 0 })
 
-  // Передаємо нову температуру в симуляцію
   useEffect(() => {
     simRef.current.targetT = temperature
   }, [temperature])
 
   useEffect(() => {
+    simRef.current.setVolume(volume)
+  }, [volume])
+
+  useEffect(() => {
+    simRef.current.epsilon = epsilon
+  }, [epsilon])
+
+  useEffect(() => {
     const ctx = canvasRef.current!.getContext('2d')!
     let id = 0
+    let frame = 0
     const loop = () => {
       const sim = simRef.current
       if (runningRef.current) {
@@ -33,6 +44,9 @@ export default function SimulationCanvas() {
         ctx.arc(sim.x[i] * s, sim.y[i] * s, 0.3 * s, 0, Math.PI * 2)
         ctx.fill()
       }
+      // оновлюємо числа раз на 10 кадрів, щоб не навантажувати інтерфейс
+      frame++
+      if (frame % 10 === 0) setStats(sim.stats())
       id = requestAnimationFrame(loop)
     }
     id = requestAnimationFrame(loop)
@@ -45,8 +59,9 @@ export default function SimulationCanvas() {
   }
 
   const reset = () => {
-    const L = simRef.current.L
-    simRef.current = new Simulation(N, L, temperature)
+    const sim = new Simulation(N, volume, temperature)
+    sim.epsilon = epsilon
+    simRef.current = sim
   }
 
   return (
@@ -76,15 +91,41 @@ export default function SimulationCanvas() {
         <label className="block">
           <span className="text-sm">Температура: {Math.round(temperature * 120)} К</span>
           <input
-            type="range"
-            min="0.1"
-            max="2"
-            step="0.05"
-            value={temperature}
+            type="range" min="0.1" max="2" step="0.05" value={temperature}
             onChange={(e) => setTemperature(Number(e.target.value))}
             className="w-full"
           />
         </label>
+
+        <label className="block">
+          <span className="text-sm">Об'єм (розмір комірки): {volume}</span>
+          <input
+            type="range" min="11" max="20" step="1" value={volume}
+            onChange={(e) => setVolume(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+
+        <label className="block">
+          <span className="text-sm">Сила взаємодії: {epsilon.toFixed(1)}</span>
+          <input
+            type="range" min="0.2" max="2" step="0.1" value={epsilon}
+            onChange={(e) => setEpsilon(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-lg border border-slate-300 bg-white p-2">
+            T<br /><b>{Math.round(stats.temperature * 120)} К</b>
+          </div>
+          <div className="rounded-lg border border-slate-300 bg-white p-2">
+            P<br /><b>{stats.pressure.toFixed(2)}</b>
+          </div>
+          <div className="rounded-lg border border-slate-300 bg-white p-2">
+            E<br /><b>{stats.energy.toFixed(2)}</b>
+          </div>
+        </div>
       </div>
     </div>
   )
