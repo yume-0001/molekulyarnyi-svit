@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { topics } from '../data/topics'
+import SimulationCanvas from '../components/SimulationCanvas'
 
 export default function Topic() {
   const { id } = useParams()
@@ -22,6 +23,8 @@ export default function Topic() {
         <h2 className="font-semibold mb-2">Теорія</h2>
         <p className="text-slate-700">{topic.theory}</p>
       </div>
+      <h2 className="font-semibold mb-2">Симуляція</h2>
+      <SimulationCanvas />
     </div>
   )
 }
