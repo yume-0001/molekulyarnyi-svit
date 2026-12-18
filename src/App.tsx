@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Topic from './pages/Topic'
+import Molecules from './pages/Molecules'
 
 export default function App() {
   return (
@@ -11,12 +12,14 @@ export default function App() {
             Молекулярний світ
           </Link>
           <Link to="/">Теми</Link>
+          <Link to="/molecules">Молекули</Link>
         </nav>
       </header>
       <main className="max-w-5xl mx-auto px-4 py-6">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/topic/:id" element={<Topic />} />
+          <Route path="/molecules" element={<Molecules />} />
         </Routes>
       </main>
     </div>
