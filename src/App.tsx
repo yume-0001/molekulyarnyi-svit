@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Topic from './pages/Topic'
 import Molecules from './pages/Molecules'
+import Test from './pages/Test'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/topic/:id" element={<Topic />} />
+          <Route path="/topic/:id/test" element={<Test />} />
           <Route path="/molecules" element={<Molecules />} />
         </Routes>
       </main>

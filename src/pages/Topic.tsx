@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { topics } from '../data/topics'
+import { tests } from '../data/tests'
 import SimulationCanvas from '../components/SimulationCanvas'
 
 export default function Topic() {
@@ -14,6 +15,8 @@ export default function Topic() {
       </p>
     )
   }
+
+  const hasTest = Boolean(tests[topic.id])
 
   return (
     <div>
@@ -42,14 +45,24 @@ export default function Topic() {
         </>
       )}
 
-      {topic.moleculesLink && (
-        <Link
-          to="/molecules"
-          className="inline-block px-4 py-2 rounded-lg bg-blue-600 text-white"
-        >
-          Перейти до 3D-перегляду молекул
-        </Link>
-      )}
+      <div className="flex flex-wrap gap-3 mt-8">
+        {topic.moleculesLink && (
+          <Link
+            to="/molecules"
+            className="px-4 py-2 rounded-lg bg-blue-600 text-white"
+          >
+            Перейти до 3D-перегляду молекул
+          </Link>
+        )}
+        {hasTest && (
+          <Link
+            to={`/topic/${topic.id}/test`}
+            className="px-4 py-2 rounded-lg border border-blue-600 text-blue-600"
+          >
+            Пройти тест
+          </Link>
+        )}
+      </div>
     </div>
   )
 }
