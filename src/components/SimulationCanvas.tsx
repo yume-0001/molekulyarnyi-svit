@@ -17,9 +17,9 @@ export default function SimulationCanvas({ config }: Props) {
   const simRef = useRef(
     new Simulation(N, config.volume, config.temperature, config.mode),
   )
-  const runningRef = useRef(true)
+  const runningRef = useRef(!config.startPaused)
 
-  const [running, setRunning] = useState(true)
+  const [running, setRunning] = useState(!config.startPaused)
   const [temperature, setTemperature] = useState(config.temperature)
   const [volume, setVolume] = useState(config.volume)
   const [epsilon, setEpsilon] = useState(config.epsilon)
@@ -75,7 +75,11 @@ export default function SimulationCanvas({ config }: Props) {
     const sim = new Simulation(N, volume, temperature, config.mode)
     sim.epsilon = epsilon
     simRef.current = sim
-  }
+    if (config.startPaused) {
+      runningRef.current = false
+      setRunning(false)
+    }
+}
 
   return (
     <div className="flex flex-col md:flex-row gap-6">
