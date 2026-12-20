@@ -1,20 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { Simulation } from '../simulation/md'
+import type { SimConfig } from '../data/topics'
 
 const SIZE = 500
 const N = 100
 const K_PER_UNIT = 120 // 1 умовна одиниця температури = 120 К
+const COLOR_A = '#2563EB'
+const COLOR_B = '#DC2626'
 
-export default function SimulationCanvas() {
+interface Props {
+  config: SimConfig
+}
+
+export default function SimulationCanvas({ config }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const simRef = useRef(new Simulation(N, 14, 0.5))
+  const simRef = useRef(
+    new Simulation(N, config.volume, config.temperature, config.mode),
+  )
   const runningRef = useRef(true)
 
   const [running, setRunning] = useState(true)
-  const [temperature, setTemperature] = useState(0.5)
-  const [volume, setVolume] = useState(14)
-  const [epsilon, setEpsilon] = useState(1)
+  const [temperature, setTemperature] = useState(config.temperature)
+  const [volume, setVolume] = useState(config.volume)
+  const [epsilon, setEpsilon] = useState(config.epsilon)
   const [stats, setStats] = useState({ temperature: 0, pressure: 0, energy: 0 })
+  const [mixing, setMixing] = useState(0)
 
   useEffect(() => {
     simRef.current.targetT = temperature
@@ -39,14 +49,17 @@ export default function SimulationCanvas() {
       }
       const s = SIZE / sim.L
       ctx.clearRect(0, 0, SIZE, SIZE)
-      ctx.fillStyle = '#2563EB'
       for (let i = 0; i < sim.n; i++) {
+        ctx.fillStyle = sim.type[i] === 0 ? COLOR_A : COLOR_B
         ctx.beginPath()
         ctx.arc(sim.x[i] * s, sim.y[i] * s, 0.3 * s, 0, Math.PI * 2)
         ctx.fill()
       }
       frame++
-      if (frame % 10 === 0) setStats(sim.stats())
+      if (frame % 10 === 0) {
+        setStats(sim.stats())
+        setMixing(sim.mixing())
+      }
       id = requestAnimationFrame(loop)
     }
     id = requestAnimationFrame(loop)
@@ -59,7 +72,7 @@ export default function SimulationCanvas() {
   }
 
   const reset = () => {
-    const sim = new Simulation(N, volume, temperature)
+    const sim = new Simulation(N, volume, temperature, config.mode)
     sim.epsilon = epsilon
     simRef.current = sim
   }
@@ -88,34 +101,40 @@ export default function SimulationCanvas() {
           </button>
         </div>
 
-        <label className="block">
-          <span className="text-sm">
-            Температура: {Math.round(temperature * K_PER_UNIT)} К
-          </span>
-          <input
-            type="range" min="0.1" max="2" step="0.05" value={temperature}
-            onChange={(e) => setTemperature(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        {config.show.temperature && (
+          <label className="block">
+            <span className="text-sm">
+              Температура: {Math.round(temperature * K_PER_UNIT)} К
+            </span>
+            <input
+              type="range" min="0.1" max="2" step="0.05" value={temperature}
+              onChange={(e) => setTemperature(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        )}
 
-        <label className="block">
-          <span className="text-sm">Об'єм (розмір комірки): {volume}</span>
-          <input
-            type="range" min="11" max="20" step="1" value={volume}
-            onChange={(e) => setVolume(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        {config.show.volume && (
+          <label className="block">
+            <span className="text-sm">Об'єм (розмір комірки): {volume}</span>
+            <input
+              type="range" min="11" max="20" step="1" value={volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        )}
 
-        <label className="block">
-          <span className="text-sm">Сила взаємодії: {epsilon.toFixed(1)}</span>
-          <input
-            type="range" min="0.2" max="2" step="0.1" value={epsilon}
-            onChange={(e) => setEpsilon(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        {config.show.epsilon && (
+          <label className="block">
+            <span className="text-sm">Сила взаємодії: {epsilon.toFixed(1)}</span>
+            <input
+              type="range" min="0.2" max="2" step="0.1" value={epsilon}
+              onChange={(e) => setEpsilon(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        )}
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-lg border border-slate-300 bg-white p-2">
@@ -128,6 +147,22 @@ export default function SimulationCanvas() {
             E<br /><b>{stats.energy.toFixed(2)}</b>
           </div>
         </div>
+
+        {config.mode === 'diffusion' && (
+          <div className="rounded-lg border border-slate-300 bg-white p-3">
+            <div className="flex items-center gap-4 text-sm mb-2">
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLOR_A }} />
+                Речовина А
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLOR_B }} />
+                Речовина Б
+              </span>
+            </div>
+            <div className="text-sm">Змішування: <b>{Math.round(mixing)} %</b></div>
+          </div>
+        )}
       </div>
     </div>
   )
