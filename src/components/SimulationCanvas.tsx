@@ -3,6 +3,7 @@ import { Simulation } from '../simulation/md'
 
 const SIZE = 500
 const N = 100
+const K_PER_UNIT = 120 // 1 умовна одиниця температури = 120 К
 
 export default function SimulationCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -44,7 +45,6 @@ export default function SimulationCanvas() {
         ctx.arc(sim.x[i] * s, sim.y[i] * s, 0.3 * s, 0, Math.PI * 2)
         ctx.fill()
       }
-      // оновлюємо числа раз на 10 кадрів, щоб не навантажувати інтерфейс
       frame++
       if (frame % 10 === 0) setStats(sim.stats())
       id = requestAnimationFrame(loop)
@@ -89,7 +89,9 @@ export default function SimulationCanvas() {
         </div>
 
         <label className="block">
-          <span className="text-sm">Температура: {Math.round(temperature * 120)} К</span>
+          <span className="text-sm">
+            Температура: {Math.round(temperature * K_PER_UNIT)} К
+          </span>
           <input
             type="range" min="0.1" max="2" step="0.05" value={temperature}
             onChange={(e) => setTemperature(Number(e.target.value))}
@@ -117,7 +119,7 @@ export default function SimulationCanvas() {
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-lg border border-slate-300 bg-white p-2">
-            T<br /><b>{Math.round(stats.temperature * 120)} К</b>
+            T<br /><b>{Math.round(stats.temperature * K_PER_UNIT)} К</b>
           </div>
           <div className="rounded-lg border border-slate-300 bg-white p-2">
             P<br /><b>{stats.pressure.toFixed(2)}</b>
