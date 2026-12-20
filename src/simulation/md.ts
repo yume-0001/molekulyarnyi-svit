@@ -4,6 +4,8 @@ export interface Stats {
   energy: number
 }
 
+export type SimMode = 'normal' | 'diffusion'
+
 export class Simulation {
   n: number
   L: number // розмір квадратної комірки
@@ -12,6 +14,7 @@ export class Simulation {
   epsilon = 1 // сила взаємодії
   targetT: number // задана температура
   thermostatOn = true
+  mode: SimMode // НОВЕ: режим симуляції
 
   x: Float64Array
   y: Float64Array
@@ -19,19 +22,22 @@ export class Simulation {
   vy: Float64Array
   fx: Float64Array
   fy: Float64Array
+  type: Uint8Array // НОВЕ: тип частинки (0 або 1)
   potential = 0
   virial = 0
 
-  constructor(n: number, L: number, targetT: number) {
+  constructor(n: number, L: number, targetT: number, mode: SimMode = 'normal') {
     this.n = n
     this.L = L
     this.targetT = targetT
+    this.mode = mode
     this.x = new Float64Array(n)
     this.y = new Float64Array(n)
     this.vx = new Float64Array(n)
     this.vy = new Float64Array(n)
     this.fx = new Float64Array(n)
     this.fy = new Float64Array(n)
+    this.type = new Uint8Array(n)
     this.initPositions()
     this.initVelocities()
     this.computeForces()
@@ -44,6 +50,8 @@ export class Simulation {
     for (let i = 0; i < this.n; i++) {
       this.x[i] = ((i % cols) + 0.5) * d
       this.y[i] = (Math.floor(i / cols) + 0.5) * d
+      // НОВЕ: у режимі дифузії ліва половина це тип 0, права це тип 1
+      this.type[i] = this.mode === 'diffusion' && i % cols >= cols / 2 ? 1 : 0
     }
   }
 
@@ -140,6 +148,20 @@ export class Simulation {
     }
     this.L = newL
     this.computeForces()
+  }
+
+  // НОВЕ: відсоток змішування (0 % це частинки розділені, 100 % це рівномірно змішані)
+  mixing(): number {
+    let total0 = 0
+    let right0 = 0
+    for (let i = 0; i < this.n; i++) {
+      if (this.type[i] === 0) {
+        total0++
+        if (this.x[i] > this.L / 2) right0++
+      }
+    }
+    if (total0 === 0) return 0
+    return Math.min(100, (200 * right0) / total0)
   }
 
   stats(): Stats {
